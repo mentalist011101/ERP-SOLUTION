@@ -1,81 +1,83 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
 
-  --color-ink: #f2f2ef;
-  --color-mute: #a7a7a1;
-  --color-bg: #121212;
-  --color-s1: #1b1b1b;
-  --color-s2: #242424;
-  --color-line: #303030;
-  --color-acc: #ff6a3d;
-  --color-acc-soft: #ffd9cc;
-  --color-acc-ink: #160904;
-  --color-paper: #ecebe6;
+  /* Neutres chauds, une seule couleur d'accent discrète (sauge) */
+  --color-bg: #0b0b0a;
+  --color-raise: #121211;
+  --color-card: #161615;
+  --color-well: #1c1c1a;
+  --color-ink: #efede8;
+  --color-soft: #b9b6ae;
+  --color-mute: #85827b;
+  --color-faint: #55534e;
+  --color-edge: rgb(255 255 255 / .08);
+  --color-edge-strong: rgb(255 255 255 / .14);
+  --color-sage: #8fbf9f;
+  --color-sage-deep: #5f8f70;
 
-  --animate-marquee: marquee 38s linear infinite;
-  --animate-spin-slow: spin 60s linear infinite;
-  --animate-spin-slower-rev: spin-rev 90s linear infinite;
-  --animate-ticker: ticker 24s linear infinite;
-  --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+  --ease-out-soft: cubic-bezier(.22, 1, .36, 1);
 
+  --animate-marquee: marquee 50s linear infinite;
   @keyframes marquee {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
-  }
-  @keyframes spin-rev {
-    from { transform: rotate(360deg); }
-    to { transform: rotate(0deg); }
-  }
-  @keyframes ticker {
-    from { transform: translateY(0); }
-    to { transform: translateY(-50%); }
-  }
-  @keyframes pulse-dot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: .45; transform: scale(.8); }
   }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 80px;
+    scroll-padding-top: 88px;
     color-scheme: dark;
   }
   body {
-    @apply bg-bg text-ink font-sans antialiased;
+    @apply bg-bg font-sans text-ink antialiased;
+    font-feature-settings: "ss01", "cv11";
     overflow-x: clip;
   }
+  ::selection { background: rgb(143 191 159 / .3); }
   :focus-visible {
-    outline: 2px solid var(--color-acc);
+    outline: 1.5px solid var(--color-sage);
     outline-offset: 3px;
+    border-radius: 6px;
   }
 }
 
-/* Apparition au défilement */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-.reveal.is-visible {
-  opacity: 1;
-  transform: none;
+@utility serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -.01em;
 }
 
-/* Bords fondus pour les bandes défilantes */
-.fade-x {
-  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+/* Grain très léger pour éviter les aplats numériques */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.fade-y {
-  mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+
+.fade-x {
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* Fond quadrillé discret */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / .035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / .035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .motion-safe-only { animation: none !important; }
+  .animate-marquee { animation: none; }
 }

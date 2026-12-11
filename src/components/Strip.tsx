@@ -1,42 +1,40 @@
-const erps = [
-  { name: 'Axelor', status: 'pris en charge en premier', ok: true },
+import { FadeIn } from './primitives'
+
+const ERPS = [
+  { name: 'Axelor', status: 'pris en charge en premier', on: true },
   { name: 'Odoo Community', status: 'à l’étude' },
   { name: 'Autres ERP avec API', status: 'plus tard' },
 ]
 
-const metiers = [
-  'Quincailleries', 'Boutiques d’électronique', 'Téléphonie et accessoires', 'Grossistes alimentaires',
+const SECTEURS = [
+  'Quincailleries', 'Électronique', 'Téléphonie et accessoires', 'Grossistes alimentaires',
   'Librairies et papeteries', 'Pièces auto', 'Cosmétiques', 'Matériaux de construction',
 ]
 
 export function Strip() {
   return (
-    <section aria-label="ERP et secteurs visés" className="border-y border-line bg-s1/40 px-[max(5vw,16px)] py-10">
-      <div className="mx-auto max-w-[1240px]">
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[15px] text-mute">
-          <span>Conçu pour plusieurs ERP libres :</span>
-          {erps.map((e) => (
-            <span key={e.name} className="flex items-center gap-2">
-              <b className="font-semibold text-ink">{e.name}</b>
-              <span className={`rounded-full border px-2.5 py-0.5 text-xs ${e.ok ? 'border-acc text-acc' : 'border-line'}`}>{e.status}</span>
+    <section aria-label="ERP visés et secteurs" className="px-[max(5vw,20px)] pb-8">
+      <FadeIn className="mx-auto max-w-[1180px]">
+        <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
+          <span className="font-mono text-[11px] uppercase tracking-[.18em] text-faint">Conçu pour plusieurs ERP libres</span>
+          {ERPS.map((e) => (
+            <span key={e.name} className="flex items-baseline gap-2">
+              <span className={`text-[17px] font-medium tracking-[-.02em] ${e.on ? 'text-ink' : 'text-mute'}`}>{e.name}</span>
+              <span className={`font-mono text-[10px] ${e.on ? 'text-sage' : 'text-faint'}`}>{e.status}</span>
             </span>
           ))}
         </div>
-        <p className="mt-8 text-center text-sm text-mute">Pensé pour les commerces qui gèrent du stock, par exemple :</p>
-        <div className="fade-x mt-4 overflow-hidden">
-          <div className="flex w-max animate-marquee gap-3 motion-safe-only hover:[animation-play-state:paused]">
-            {[...metiers, ...metiers].map((m, i) => (
-              <span
-                key={i}
-                aria-hidden={i >= metiers.length}
-                className="whitespace-nowrap rounded-full border border-line bg-s1 px-4 py-2 text-sm text-ink"
-              >
-                {m}
+        <p className="sr-only">Exemples de commerces visés : {SECTEURS.join(', ')}.</p>
+        <div className="fade-x mt-12 overflow-hidden">
+          <div className="flex w-max animate-marquee gap-10 hover:[animation-play-state:paused]" aria-hidden="true">
+            {[...SECTEURS, ...SECTEURS].map((s, i) => (
+              <span key={i} className="flex items-center gap-10 whitespace-nowrap text-[15px] text-faint">
+                {s}<span className="size-1 rounded-full bg-white/15" />
               </span>
             ))}
           </div>
         </div>
-      </div>
+      </FadeIn>
     </section>
   )
 }

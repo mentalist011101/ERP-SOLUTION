@@ -1,27 +1,26 @@
+import { MotionConfig } from 'motion/react'
 import { Nav } from './components/Nav'
 import { Hero } from './components/Hero'
 import { Strip } from './components/Strip'
-import { Features, MidCta } from './components/Features'
-import { Architecture } from './components/Architecture'
-import { Audience, Faq, FinalCta, Footer, Steps } from './components/Closing'
+import { FeatureTabs } from './components/FeatureTabs'
+import { MultiErp } from './components/MultiErp'
+import { Audience, Cta, Faq, Footer, Process } from './components/Closing'
 
 export default function App() {
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Nav />
       <main>
         <Hero />
         <Strip />
-        <Features />
-        <MidCta />
-        <div className="h-20 md:h-28" />
-        <Architecture />
+        <FeatureTabs />
+        <MultiErp />
         <Audience />
-        <Steps />
+        <Process />
         <Faq />
-        <FinalCta />
+        <Cta />
       </main>
       <Footer />
-    </>
+    </MotionConfig>
   )
 }
