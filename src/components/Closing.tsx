@@ -1,22 +1,36 @@
-import { useState } from 'react'
-import { Logo, SectionHead } from './ui'
-import { Reveal } from './Reveal'
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react'
+import { useRef, useState } from 'react'
+import { FadeIn, Logo, SectionTitle, ease } from './primitives'
 
 export function Audience() {
   const items = [
-    ['Les PME commerciales', 'Vous avez de 5 à 30 personnes, vous suivez votre stock sur cahier ou sur Excel, vous vendez en boutique et sur les réseaux, et vos clients paient en espèces ou par Mobile Money. Vous voulez savoir ce qui reste sans tout recompter.'],
-    ['Les prestataires ERP', 'Vous installez des ERP libres pour vos clients et leurs équipes peinent à les utiliser. Nous aimerions savoir si un assistant prêt à brancher vous serait utile.'],
+    {
+      t: 'Les PME commerciales',
+      d: 'De 5 à 30 personnes, un stock suivi sur cahier ou sur Excel, des ventes en boutique et sur les réseaux, des clients qui paient en espèces ou par Mobile Money. Vous voulez savoir ce qui reste sans tout recompter.',
+      tags: ['Stock', 'Ventes', 'Mobile Money', 'Plusieurs employés'],
+    },
+    {
+      t: 'Les prestataires ERP',
+      d: 'Vous installez des ERP libres pour vos clients, et leurs équipes peinent à s’en servir. Nous aimerions savoir si un assistant prêt à brancher vous serait utile.',
+      tags: ['Mise en service', 'Formation', 'Adoption'],
+    },
   ]
   return (
-    <section id="pour-qui" className="px-[max(5vw,16px)] py-20 md:py-28">
-      <div className="mx-auto max-w-[1240px]">
-        <Reveal><SectionHead eyebrow="Pour qui" title="Pour les entreprises qui vendent, et ceux qui les équipent" /></Reveal>
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
-          {items.map(([t, d], i) => (
-            <Reveal key={t} delay={i * 100} className="group rounded-3xl border border-line bg-s1 p-7 transition hover:border-acc/60">
-              <h3 className="text-2xl font-bold">{t}</h3>
-              <p className="mt-3 text-mute">{d}</p>
-            </Reveal>
+    <section id="pour-qui" className="px-[max(5vw,20px)] py-28 md:py-36">
+      <div className="mx-auto max-w-[1180px]">
+        <SectionTitle eyebrow="Pour qui" title={<>Pour ceux qui vendent, <span className="serif-accent text-soft">et ceux qui les équipent</span></>} />
+        <div className="mt-16 grid gap-4 md:grid-cols-2">
+          {items.map((it, i) => (
+            <FadeIn key={it.t} delay={i * 0.1}>
+              <article className="group relative h-full overflow-hidden rounded-3xl bg-card p-8 ring-1 ring-edge transition-[box-shadow,transform] duration-500 ease-out-soft hover:-translate-y-1 hover:ring-edge-strong md:p-10">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-64 rounded-full bg-[radial-gradient(circle,rgba(143,191,159,.10),transparent_65%)] opacity-0 transition-opacity duration-700 group-hover:opacity-100" />
+                <h3 className="text-[26px] font-medium tracking-[-.03em]">{it.t}</h3>
+                <p className="mt-4 leading-relaxed text-soft">{it.d}</p>
+                <div className="mt-8 flex flex-wrap gap-2">
+                  {it.tags.map((t) => <span key={t} className="rounded-full px-3 py-1 font-mono text-[11px] text-mute ring-1 ring-edge">{t}</span>)}
+                </div>
+              </article>
+            </FadeIn>
           ))}
         </div>
       </div>
@@ -24,7 +38,10 @@ export function Audience() {
   )
 }
 
-export function Steps() {
+export function Process() {
+  const ref = useRef<HTMLOListElement | null>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 55%'] })
+  const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 30 })
   const steps = [
     ['Entretien', 'Nous comprenons votre activité, vos rôles et vos documents.'],
     ['Reprise des données', 'Vos cahiers deviennent un fichier que nous vérifions avec vous.'],
@@ -32,108 +49,117 @@ export function Steps() {
     ['Au quotidien', 'Hébergement, entretien et assistant, avec un interlocuteur.'],
   ]
   return (
-    <section className="px-[max(5vw,16px)] pb-20 md:pb-28">
-      <div className="mx-auto max-w-[1240px]">
-        <Reveal><SectionHead eyebrow="Démarche" title="Comment ça se passe" /></Reveal>
-        <ol className="relative mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <span aria-hidden="true" className="absolute left-0 right-0 top-9 hidden h-px bg-gradient-to-r from-transparent via-line to-transparent lg:block" />
+    <section className="px-[max(5vw,20px)] pb-28 md:pb-36">
+      <div className="mx-auto max-w-[1180px]">
+        <SectionTitle eyebrow="Démarche" title="Comment ça se passe" />
+        <ol ref={ref} className="relative mx-auto mt-16 grid max-w-2xl gap-12 pl-12">
+          <span aria-hidden="true" className="absolute bottom-3 left-[15px] top-3 w-px bg-white/10" />
+          <motion.span aria-hidden="true" style={{ scaleY: fill }} className="absolute bottom-3 left-[15px] top-3 w-px origin-top bg-gradient-to-b from-sage to-sage/30" />
           {steps.map(([t, d], i) => (
-            <Reveal as="li" key={t} delay={i * 110} className={`relative rounded-2xl border bg-s1 p-6 ${i === steps.length - 1 ? 'border-acc' : 'border-line'}`}>
-              <span className="grid size-7 place-items-center rounded-full bg-acc text-sm font-bold text-acc-ink">{i + 1}</span>
-              <h3 className="mt-4 text-xl font-bold">{t}</h3>
-              <p className="mt-2 text-[15px] text-mute">{d}</p>
-            </Reveal>
+            <motion.li
+              key={t}
+              className="relative"
+              initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={{ once: true, margin: '0px 0px -80px 0px' }}
+              transition={{ duration: 0.9, delay: 0.05 * i, ease }}
+            >
+                <span className="absolute -left-12 top-0 grid size-[31px] place-items-center rounded-full bg-bg font-mono text-[12px] text-soft ring-1 ring-edge-strong">{i + 1}</span>
+                <h3 className="text-[22px] font-medium tracking-[-.025em]">{t}</h3>
+                <p className="mt-2 text-soft">{d}</p>
+            </motion.li>
           ))}
         </ol>
-        <p className="mt-10 text-center text-mute"><b className="text-ink">Tarifs :</b> des frais de mise en service, puis un abonnement mensuel. Les montants sont en cours de définition.</p>
+        <FadeIn className="mx-auto mt-16 max-w-2xl rounded-2xl bg-card px-6 py-5 text-center ring-1 ring-edge">
+          <p className="text-soft"><span className="text-ink">Tarifs :</span> des frais de mise en service, puis un abonnement mensuel. Les montants sont en cours de définition.</p>
+        </FadeIn>
       </div>
     </section>
   )
 }
 
-const faqs: { group: string; items: [string, string][] }[] = [
-  {
-    group: 'Pour commencer',
-    items: [
-      ['J’utilise déjà un ERP. Dois-je en changer ?', 'Pas forcément. Le premier ERP pris en charge est Axelor. Odoo Community est à l’étude, et d’autres ERP libres disposant d’une API pourront suivre si des entreprises le demandent.'],
-      ['Combien ça coûte ?', 'Des frais de mise en service, puis un abonnement mensuel qui couvre l’hébergement, l’entretien et l’assistant. Les montants ne sont pas encore fixés.'],
-      ['Mes données dans des cahiers peuvent-elles être reprises ?', 'Oui. Elles sont d’abord recopiées dans un fichier que nous vérifions avec vous, puis chargées dans l’ERP par des scripts.'],
-    ],
-  },
-  {
-    group: 'Assistant et données',
-    items: [
-      ['L’assistant peut-il se tromper ?', 'Oui, comme tout assistant. C’est pour cela que chaque écriture, une vente ou un devis par exemple, vous est montrée et attend votre confirmation, et que l’assistant n’agit qu’avec les droits de l’utilisateur connecté.'],
-      ['Que se passe-t-il quand la connexion ou l’assistant tombe ?', 'Les écrans habituels de l’ERP restent utilisables quand l’assistant ne répond pas. Un fonctionnement sans connexion Internet n’est pas prévu à ce stade.'],
-      ['Où sont hébergées mes données ?', 'Le choix de l’hébergement et du modèle de langage est à l’étude au regard de la loi camerounaise sur la protection des données personnelles. Il sera fixé avant tout déploiement.'],
-    ],
-  },
+const FAQS: [string, string][] = [
+  ['J’utilise déjà un ERP. Dois-je en changer ?', 'Pas forcément. Le premier ERP pris en charge est Axelor. Odoo Community est à l’étude, et d’autres ERP libres disposant d’une API pourront suivre si des entreprises le demandent.'],
+  ['Mes données sont dans des cahiers. Peuvent-elles être reprises ?', 'Oui. Elles sont d’abord recopiées dans un fichier que nous vérifions avec vous, puis chargées dans l’ERP par des scripts.'],
+  ['L’assistant peut-il se tromper ?', 'Oui, comme tout assistant. C’est pour cela que chaque écriture, une vente ou un devis par exemple, vous est montrée et attend votre confirmation, et que l’assistant n’agit qu’avec les droits de l’utilisateur connecté.'],
+  ['Que se passe-t-il quand la connexion ou l’assistant tombe ?', 'Les écrans habituels de l’ERP restent utilisables quand l’assistant ne répond pas. Un fonctionnement sans connexion Internet n’est pas prévu à ce stade.'],
+  ['Où sont hébergées mes données ?', 'Le choix de l’hébergement et du modèle de langage est à l’étude au regard de la loi camerounaise sur la protection des données personnelles. Il sera fixé avant tout déploiement.'],
+  ['Combien ça coûte ?', 'Des frais de mise en service, puis un abonnement mensuel qui couvre l’hébergement, l’entretien et l’assistant. Les montants ne sont pas encore fixés.'],
 ]
 
-function FaqItem({ q, a }: { q: string; a: string }) {
+function FaqItem({ q, a, i }: { q: string; a: string; i: number }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="border-t border-line">
+    <div className="border-b border-edge">
       <button
         type="button"
         aria-expanded={open}
+        aria-controls={`faq-${i}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-lg font-semibold"
+        className="group flex w-full items-center justify-between gap-6 py-6 text-left"
       >
-        {q}
-        <span aria-hidden="true" className={`text-2xl leading-none text-acc transition-transform duration-300 ${open ? 'rotate-45' : ''}`}>+</span>
+        <span className={`text-[18px] tracking-[-.015em] transition-colors duration-300 ${open ? 'text-ink' : 'text-soft group-hover:text-ink'}`}>{q}</span>
+        <span className="relative size-4 shrink-0" aria-hidden="true">
+          <span className="absolute left-0 top-1/2 h-px w-4 -translate-y-1/2 bg-soft" />
+          <motion.span className="absolute left-1/2 top-0 h-4 w-px -translate-x-1/2 bg-soft" animate={{ scaleY: open ? 0 : 1 }} transition={{ duration: 0.35, ease }} />
+        </span>
       </button>
-      <div className={`grid transition-[grid-template-rows] duration-300 ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-        <div className="min-h-0 overflow-hidden">
-          <p className="pb-5 text-mute">{a}</p>
-        </div>
-      </div>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={`faq-${i}`}
+            initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.45, ease }}
+            className="overflow-hidden"
+          >
+            <p className="max-w-2xl pb-7 leading-relaxed text-mute">{a}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
 
 export function Faq() {
   return (
-    <section id="questions" className="px-[max(5vw,16px)] pb-20 md:pb-28">
-      <div className="mx-auto max-w-[1240px]">
-        <Reveal><SectionHead eyebrow="Questions" title="Les questions qu’on nous pose" /></Reveal>
-        <div className="mt-12 grid gap-10 md:grid-cols-2">
-          {faqs.map((g, i) => (
-            <Reveal key={g.group} delay={i * 100}>
-              <h3 className="mb-2 text-sm font-semibold uppercase tracking-[.14em] text-mute">{g.group}</h3>
-              <div className="border-b border-line">
-                {g.items.map(([q, a]) => <FaqItem key={q} q={q} a={a} />)}
-              </div>
-            </Reveal>
-          ))}
-        </div>
+    <section id="questions" className="px-[max(5vw,20px)] pb-28 md:pb-36">
+      <div className="mx-auto grid max-w-[1180px] gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+        <SectionTitle align="left" eyebrow="Questions" title={<>Les questions <span className="serif-accent text-soft">qu’on nous pose</span></>} />
+        <FadeIn className="border-t border-edge">
+          {FAQS.map(([q, a], i) => <FaqItem key={q} q={q} a={a} i={i} />)}
+        </FadeIn>
       </div>
     </section>
   )
 }
 
-export function FinalCta() {
+export function Cta() {
   return (
-    <section id="contact" className="relative overflow-hidden bg-acc px-[max(5vw,16px)] py-20 text-center text-acc-ink md:py-28">
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 size-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/10" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/10" />
-      <Reveal className="relative mx-auto max-w-3xl">
-        <h2 className="text-[clamp(30px,4.4vw,54px)] font-bold leading-[1.04] tracking-tight">Le projet est en conception. Parlons de votre entreprise.</h2>
-        <p className="mx-auto mt-5 max-w-xl text-lg">Nous cherchons des entreprises et des prestataires prêts à nous dire si cette approche répond à leurs besoins.</p>
-        {/* À remplacer par une adresse e-mail ou un numéro WhatsApp avant diffusion. */}
-        <span className="mt-8 inline-block rounded-xl border-2 border-dashed border-acc-ink px-5 py-3 font-semibold">
-          Coordonnées de contact : à compléter avant diffusion
-        </span>
-      </Reveal>
+    <section id="contact" className="px-[max(5vw,20px)] pb-24">
+      <FadeIn className="grain relative mx-auto max-w-[1180px] overflow-hidden rounded-[32px] bg-ink px-6 py-24 text-center text-bg md:py-32">
+        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-80 w-[700px] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(143,191,159,.35),transparent_65%)]" />
+        <div className="relative">
+          <h2 className="mx-auto max-w-3xl text-[clamp(34px,5vw,64px)] font-medium leading-[1] tracking-[-.045em]">
+            Le projet est en conception. <span className="serif-accent text-[#3d3c38]">Parlons de votre entreprise.</span>
+          </h2>
+          <p className="mx-auto mt-6 max-w-lg text-[17px] text-[#4a4843]">
+            Nous cherchons des entreprises et des prestataires prêts à nous dire si cette approche répond à leurs besoins.
+          </p>
+          {/* À remplacer par une adresse e-mail ou un numéro WhatsApp avant diffusion. */}
+          <span className="mt-10 inline-flex items-center gap-2 rounded-full border border-dashed border-[#0b0b0a]/30 px-5 py-3 font-mono text-[12px] text-[#3d3c38]">
+            Coordonnées de contact : à compléter avant diffusion
+          </span>
+        </div>
+      </FadeIn>
     </section>
   )
 }
 
 export function Footer() {
   return (
-    <footer className="px-[max(5vw,16px)] py-10">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 text-sm text-mute">
-        <div className="flex items-center gap-3"><Logo className="text-base text-ink" /><span>nom provisoire · projet en conception · 2026</span></div>
+    <footer className="border-t border-edge px-[max(5vw,20px)] py-10">
+      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 text-[13px] text-mute">
+        <div className="flex items-center gap-3"><Logo className="text-[15px] text-ink" /><span>nom provisoire · projet en conception · 2026</span></div>
         <span>Aucune donnée n’est collectée sur cette page.</span>
       </div>
     </footer>
